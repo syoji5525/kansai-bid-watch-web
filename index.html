@@ -401,9 +401,8 @@ function parseCSV(text){
     }else{
       if(ch==='"')q=true;
       else if(ch===','){row.push(cur);cur='';}
-      else if(ch==='
-'){row.push(cur);rows.push(row);row=[];cur='';}
-      else if(ch!=='')cur+=ch;
+      else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur='';}
+      else if(ch!=='\r')cur+=ch;
     }
   }
   if(cur!==''||row.length){row.push(cur);rows.push(row);}
