@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>関西入札ウォッチ｜案件台帳</title>
+<style>
+:root{
+ --navy:#1B365D; --navy2:#12263f; --amber:#C87A19; --amber-soft:#fdf3e3;
+ --bg:#eef1f5; --panel:#ffffff; --ink:#1c2733; --sub:#5b6b7a; --line:#d7dee6;
+ --hot:#b3261e; --hot-bg:#fdecea; --ok:#1e6b4f; --ok-bg:#e6f2ec; --warn:#8a5a00; --warn-bg:#fdf3e3;
+ --chip:#e8edf3; --focus:#2f6fb2;
+}
+@media (prefers-color-scheme: dark){
+ :root{ --bg:#0e141c; --panel:#16202c; --ink:#e6edf4; --sub:#9db0c2; --line:#2a3a4c;
+ --amber-soft:#2c2110; --hot-bg:#3a1a18; --ok-bg:#123128; --warn-bg:#2c2110; --chip:#22344a; --navy:#274b7a; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+ font-size:15px;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:40px;font:inherit}
+a{color:var(--focus)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+
+/* summary band */
+.band{background:linear-gradient(135deg,var(--navy2),var(--navy) 70%);color:#fff;margin:0 -16px;padding:22px 16px 18px}
+.band .inner{max-width:1240px;margin:0 auto}
+.band h1{font-size:22px;margin:0 0 4px;letter-spacing:.02em}
+.band p{margin:0;color:#c9d6e6;font-size:13.5px;max-width:760px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 14px}
+.stat b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:#c9d6e6}
+.stat.hot b{color:#ffb59d}
+
+/* tabs */
+.tabs{display:flex;gap:6px;margin:18px 0 0;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--sub);
+ padding:8px 18px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:600;border-bottom:none}
+.tabs button[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* toolbar */
+.toolbar{background:var(--panel);border:1px solid var(--line);border-radius:0 10px 10px 10px;
+ padding:14px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px}
+.toolbar label{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-bottom:4px}
+.toolbar input,.toolbar select{width:100%;padding:8px 10px;border:1px solid var(--line);
+ border-radius:6px;background:var(--panel);color:var(--ink)}
+.toolbar input:focus,.toolbar select:focus{outline:2px solid var(--focus);outline-offset:1px}
+.countline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 2px 8px;flex-wrap:wrap}
+.countline .n{font-weight:700}
+.countline .n small{color:var(--sub);font-weight:400;margin-left:8px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;
+ padding:8px 14px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--amber);color:var(--amber)}
+
+/* ledger rows */
+.head,.row{display:grid;grid-template-columns:64px 1.15fr 1.9fr .95fr 1.25fr .8fr 1.05fr .95fr;
+ gap:12px;align-items:center;padding:10px 14px}
+.head{font-size:12px;color:var(--sub);font-weight:700;border-bottom:2px solid var(--navy)}
+.ledger{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{border-bottom:1px solid var(--line);cursor:pointer;text-align:left;width:100%;background:none;border-top:none;border-left:none;border-right:none;color:inherit}
+.row:hover{background:var(--amber-soft)}
+.row .inst{font-weight:700;font-size:14px}
+.row .case{font-size:14px}
+.row .vendor{font-size:13px;color:var(--sub)}
+.row .amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.row .exp{font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .exp small{display:block;color:var(--sub);font-size:12px}
+.row .next{font-size:13px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.b-hot{background:var(--hot-bg);color:var(--hot);border:1px solid var(--hot)}
+.b-field{background:var(--chip);color:var(--ink)}
+.b-done{background:var(--ok-bg);color:var(--ok)}
+.b-watch{background:var(--warn-bg);color:var(--warn)}
+.none{color:var(--sub)}
+.detail{border-bottom:1px solid var(--line);background:var(--amber-soft);padding:14px 18px}
+.detail dl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 20px;margin:0 0 10px}
+.detail dt{font-size:12px;color:var(--sub);font-weight:700}
+.detail dd{margin:0;font-size:14px}
+.detail .basis{font-size:13.5px;margin:0 0 8px}
+.detail .basis a{display:inline-block;padding:8px 0;font-weight:600}
+.detail .hotwhy{color:var(--hot);font-weight:700;font-size:13.5px;margin:0 0 8px}
+.empty{padding:36px;text-align:center;color:var(--sub)}
+
+/* summary tables */
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h2{font-size:16px;margin:0 0 4px;color:var(--navy)}
+@media (prefers-color-scheme:dark){.card h2{color:#9fc0e8}}
+.card p{margin:0 0 12px;color:var(--sub);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--sub);border-bottom:2px solid var(--navy);padding:6px 8px}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--amber-soft)}
+.bar{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--amber)}
+
+.notes{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:13.5px}
+.notes h2{font-size:15px;margin:0 0 8px}
+.notes ul{margin:0;padding-left:20px;color:var(--sub)}
+.notes li{margin:4px 0}
+.cta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cta a{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:8px;
+ background:var(--amber);color:#fff;font-weight:700;text-decoration:none}
+.cta a.sub{background:var(--panel);color:var(--navy);border:1px solid var(--navy)}
+@media (prefers-color-scheme:dark){.cta a.sub{color:#9fc0e8;border-color:#9fc0e8}}
+footer{margin-top:20px;color:var(--sub);font-size:12.5px}
+
+@media (max-width:900px){
+ .toolbar{grid-template-columns:1fr 1fr}
+ .toolbar .wide{grid-column:1/-1}
+ .sumgrid{grid-template-columns:1fr}
+ .detail dl{grid-template-columns:1fr 1fr}
+ .head{display:none}
+ .row{grid-template-columns:1fr auto;gap:4px 10px;padding:14px}
+ .row .inst{grid-column:1}
+ .row .hotcell{grid-column:2;grid-row:1;text-align:right}
+ .row .case{grid-column:1/-1;font-weight:600}
+ .row .fcell{grid-column:1/-1}
+ .row .vendor{grid-column:1/-1}
+ .row .amt{grid-column:1}
+ .row .exp{grid-column:2;text-align:right}
+ .row .exp small{display:inline;margin-left:6px}
+ .row .next{grid-column:1/-1;color:var(--sub)}
+ .row .next::before{content:"次回公告見込み："}
+}
+@media (max-width:560px){
+ .stats{grid-template-columns:1fr 1fr}
+ .band h1{font-size:19px}
+}
+@media print{
+ .toolbar,.tabs,.cta,.btn{display:none}
+ body{background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="band"><div class="inner">
+  <h1>関西の公共案件、結末まで追います。</h1>
+  <p>関西の地方独立行政法人を中心に、人事給与・勤怠・医療ITの案件を公告から選定結果、契約満了、次回公告の見込みまで記録した台帳です。行を押すと根拠と出典が開きます。</p>
+  <div class="stats" id="stats"></div>
+ </div></div>
+
+ <div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-view="ledger">案件台帳</button>
+  <button role="tab" aria-selected="false" data-view="inst">機関別</button>
+  <button role="tab" aria-selected="false" data-view="vendor">ベンダー別</button>
+ </div>
+
+ <section id="view-ledger">
+  <form class="toolbar" id="filters">
+   <div class="wide"><label for="q">キーワード（機関・案件・落札者）</label>
+    <input id="q" type="search" placeholder="例：電子カルテ、アマノ、堺"></div>
+   <div><label for="f-field">分野</label><select id="f-field">
+    <option value="">すべて</option><option>人事・勤怠</option><option>医療IT</option>
+    <option>ネットワーク・端末・基盤</option><option>セキュリティ</option></select></div>
+   <div><label for="f-inst">機関</label><select id="f-inst"><option value="">すべて</option></select></div>
+   <div><label for="f-exp">契約満了</label><select id="f-exp">
+    <option value="">すべて</option><option value="hot">注目のみ</option>
+    <option value="1y">1年以内</option><option value="3y">3年以内</option>
+    <option value="unknown">満了未確認</option></select></div>
+   <div><label for="f-sort">並び替え</label><select id="f-sort">
+    <option value="exp">満了が近い順</option><option value="amt">金額が大きい順</option>
+    <option value="result">結果公表が新しい順</option><option value="inst">機関名順</option></select></div>
+  </form>
+
+  <div class="countline">
+   <div class="n"><span id="count"></span><small>基準日 2026年12月29日（台帳確認日）</small></div>
+   <button class="btn" id="csv" type="button">表示中をCSVで保存</button>
+  </div>
+
+  <div class="ledger">
+   <div class="head"><span>注目</span><span>機関</span><span>案件名</span><span>分野</span>
+    <span>落札者</span><span>契約金額</span><span>契約満了</span><span>次回公告見込み</span></div>
+   <div id="rows"></div>
+  </div>
+ </section>
+
+ <section id="view-inst" hidden>
+  <div class="sumgrid" style="grid-template-columns:1fr">
+   <div class="card"><h2>機関別</h2>
+    <p>行を押すと、その機関の案件だけを台帳に表示します。「要目視」は、金額・満了などが公式公示に載っておらず追加確認が残っている案件です。</p>
+    <div id="inst-table"></div></div>
+  </div>
+ </section>
+
+ <section id="view-vendor" hidden>
+  <div class="sumgrid" style="grid-template-columns:1fr">
+   <div class="card"><h2>ベンダー別（落札実績）</h2>
+    <p>台帳に記録された落札者ごとの件数です。行を押すと、そのベンダーの案件だけを台帳に表示します。</p>
+    <div id="vendor-table"></div></div>
+  </div>
+ </section>
+
+ <div class="notes">
+  <h2>読み方と注意</h2>
+  <ul>
+   <li><b>注目</b>は、契約満了まで1年以内（満了済みを含む）、次回公告見込みが2026年度中、または調達支援の選定など次期更新の先行シグナルがある案件に付けています。理由は行を開くと表示されます。</li>
+   <li>金額・契約満了が「—」の案件は、機関の公式公示に記載がなかったものです。推測では埋めていません。</li>
+   <li>次回公告見込みは、契約満了時期などからの推定です。実際の公告時期を保証するものではありません。</li>
+   <li>出典は各機関の公式サイトの公示です。応札の判断は、必ず最新の公告・仕様書でご確認ください。</li>
+  </ul>
+  <div class="cta">
+   <a href="https://www.3baselab.com/contact/">無料見本・お問い合わせ</a>
+   <a class="sub" href="https://www.3baselab.com/kansai-bid-watch/">サービス紹介ページ</a>
+  </div>
+ </div>
+ <footer>関西入札ウォッチ｜スリーベースラボ（大阪市北区梅田）　対象10機関・台帳28件（2026年12月29日確認）</footer>
+</div>
+
+<script>
+var CASES = [{"機関名": "地方独立行政法人大阪府立病院機構", "案件名": "第5期病院経営システム（人事給与システム）構築及び運用に関わる業務", "分野": "人事給与", "公告日": "2025-06-27", "提出期限": "", "選定結果公表日": "2025-09-03", "落札者": "One人事株式会社", "契約金額（税込）": "539000000", "参加社数": "2（うち1社辞退）", "契約開始": "2025-09-30", "契約満了": "2032-06-30", "次回公告見込み": "2030〜2031年頃", "根拠": "契約満了2032-06-30の1〜2年前", "出典URL": "https://www.opho.jp/bidding-contracting/publish/0c200c5f5d216f951248c5a52a4197ecc2825d2c.pdf", "確認日": "2026-12-26", "状態": "完了"}, {"機関名": "地方独立行政法人加古川市民病院機構", "案件名": "人事給与システム更新業務", "分野": "人事給与", "公告日": "2026-10-26", "提出期限": "2026-11-19", "選定結果公表日": "2026-12-01", "落札者": "One人事株式会社", "契約金額（税込）": "", "参加社数": "1", "契約開始": "", "契約満了": "2028-03-31", "次回公告見込み": "保守契約次第", "根拠": "履行期間は2028-03-31まで（保守満了は要確認）", "出典URL": "https://www.kakohp.jp/wp-content/uploads/01_jigyosya_243_5ugksicnh_result.pdf", "確認日": "2026-12-26", "状態": "要目視"}, {"機関名": "大阪府立病院機構", "案件名": "第5期病院経営システム（勤怠管理システム）構築及び運用に関わる業務委託契約", "分野": "勤怠", "公告日": "2025-12-25", "提出期限": "", "選定結果公表日": "2026-04-10", "落札者": "アマノ株式会社 大阪支社", "契約金額（税込）": "147400000", "参加社数": "1", "契約開始": "2026-03-31", "契約満了": "2032-06-30", "次回公告見込み": "2030〜2031年頃", "根拠": "契約満了2032-06-30の1〜2年前・第5期群と同時更改想定", "出典URL": "https://www.opho.jp/bidding-contracting/publish/9794b4aa882c276c0dfb3cb389a104c5d2b9d033.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "大阪府立病院機構", "案件名": "病院経営システムネットワーク構築及び運用に関わる業務", "分野": "ネットワーク", "公告日": "2025-12-25", "提出期限": "", "選定結果公表日": "2026-04-14", "落札者": "株式会社インターネットイニシアティブ", "契約金額（税込）": "67133220", "参加社数": "1", "契約開始": "2026-03-30", "契約満了": "2032-06-30", "次回公告見込み": "2030〜2031年頃", "根拠": "契約満了2032-06-30の1〜2年前", "出典URL": "https://www.opho.jp/bidding-contracting/publish/a9287818ed6a009bc76ac628274e621f56d8acc4.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "大阪府立病院機構", "案件名": "第5期病院経営システム（基盤システム）構築及び運用に関わる業務委託契約", "分野": "医療IT基盤", "公告日": "2025-06-27", "提出期限": "", "選定結果公表日": "2025-10-28", "落札者": "CTC・TC共同企業体", "契約金額（税込）": "1699500000", "参加社数": "1", "契約開始": "2025-10-21", "契約満了": "2032-06-30", "次回公告見込み": "2030〜2031年頃", "根拠": "契約満了2032-06-30の1〜2年前", "出典URL": "https://www.opho.jp/bidding-contracting/publish/c607a9972812f85fe4d3877896e81d38127b8a0a.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "大阪府立病院機構", "案件名": "大阪精神医療センター 第3期病院診療情報システムの賃貸借 一式", "分野": "病院情報システム", "公告日": "2024-10-04", "提出期限": "", "選定結果公表日": "2024-11-15", "落札者": "NECキャピタルソリューション株式会社 関西支店", "契約金額（税込）": "937708200", "参加社数": "2", "契約開始": "2025-10-01", "契約満了": "2031-09-30", "次回公告見込み": "2029〜2030年頃", "根拠": "契約満了2031-09-30の1〜2年前", "出典URL": "https://pmc.opho.jp/user/media/pmc_opho/page/gaiyou/nyusatsu/kekka-R06_077.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "加古川市民病院機構", "案件名": "勤怠管理システム更新業務", "分野": "勤怠", "公告日": "2026-06-15", "提出期限": "", "選定結果公表日": "2026-08-03", "落札者": "アマノ株式会社", "契約金額（税込）": "", "参加社数": "2", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "金額・満了は公式結果PDF非公表・募集要項の追加追跡要", "出典URL": "https://www.kakohp.jp/wp-content/uploads/jigyosya_224_9u0jrh3bg_result2.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "加古川市民病院機構", "案件名": "病院総合情報システム更新事業", "分野": "電子カルテ", "公告日": "2023-08-25", "提出期限": "", "選定結果公表日": "2023-10-11", "落札者": "富士通Japan株式会社", "契約金額（税込）": "", "参加社数": "1", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "金額・満了非公表", "出典URL": "https://www.kakohp.jp/wp-content/uploads/20231012_result.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "大阪市民病院機構", "案件名": "病院情報システム（基幹システム・ネットワーク 一式）買入", "分野": "病院情報システム", "公告日": "2025-12-18", "提出期限": "", "選定結果公表日": "2026-02-25", "落札者": "日本電気株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2026-12-31", "次回公告見込み": "", "根拠": "納入期限2026-12-31・落札価格1736885750円（税抜）・保守満了は別途追跡", "出典URL": "https://www.osakacity-hp.or.jp/byouin/wp-content/uploads/2026/03/05cf96a6e9cfb93c375cc68ab7b372a9.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "大阪市民病院機構", "案件名": "病院情報システム（部門システム 一式）買入", "分野": "病院情報システム", "公告日": "2025-12-18", "提出期限": "", "選定結果公表日": "2026-03-13", "落札者": "エア・ウォーター・リンク株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2026-12-31", "次回公告見込み": "", "根拠": "納入期限2026-12-31・落札価格712217300円（税抜）", "出典URL": "https://www.osakacity-hp.or.jp/byouin/wp-content/uploads/2026/03/05cf96a6e9cfb93c375cc68ab7b372a9-1.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "大阪市民病院機構", "案件名": "病院情報システム（画像系システム 一式）買入", "分野": "病院情報システム", "公告日": "2025-12-18", "提出期限": "", "選定結果公表日": "2026-03-13", "落札者": "富士フイルムメディカル株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2026-12-31", "次回公告見込み": "", "根拠": "納入期限2026-12-31・落札価格705325000円（税抜）", "出典URL": "https://www.osakacity-hp.or.jp/byouin/wp-content/uploads/2026/03/05cf96a6e9cfb93c375cc68ab7b372a9-3.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "大阪市民病院機構", "案件名": "病院情報システム（ハードウェア 一式）買入", "分野": "端末更改", "公告日": "2026-01-13", "提出期限": "", "選定結果公表日": "2026-03-31", "落札者": "株式会社カワイビジネスソフトウエア", "契約金額（税込）": "457597767", "参加社数": "", "契約開始": "", "契約満了": "2026-12-31", "次回公告見込み": "", "根拠": "納入期限2026-12-31", "出典URL": "https://www.osakacity-hp.or.jp/byouin/wp-content/uploads/2026/04/e71ea9cfb5df3be1682ebe68dc0f3137.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "京都市立病院機構", "案件名": "次期総合情報システム等調達支援業務", "分野": "病院情報システム支援", "公告日": "", "提出期限": "", "選定結果公表日": "", "落札者": "フォーティエンスコンサルティング株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "次期総合情報システム更新が動いているシグナル・詳細未公表", "出典URL": "https://www.kch-org.jp/wp-content/uploads/2026/07/b7de4854dadb07441103e8ba023021bb.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "京都市立病院機構", "案件名": "イントラネット構築業務", "分野": "ネットワーク・端末更改", "公告日": "", "提出期限": "", "選定結果公表日": "", "落札者": "NECフィールディング株式会社", "契約金額（税込）": "", "参加社数": "2", "契約開始": "", "契約満了": "2026-11-30", "次回公告見込み": "保守契約次第", "根拠": "契約期間2026-11-30まで・保守7年は別途協議", "出典URL": "https://www.kch-org.jp/wp-content/uploads/2025/12/3278e059d7dd754b12b9a46fa7ce051c.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "神戸市民病院機構", "案件名": "部門システム統合基盤構築・保守業務", "分野": "病院情報システム基盤", "公告日": "2024-09-09", "提出期限": "", "選定結果公表日": "2024-10-29", "落札者": "アライドテレシス株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "契約金額530000000円（税抜）・保守期間未確認", "出典URL": "https://drive.google.com/file/d/1zjvjSEVeVU6aqYbVntkz9NiYVLjl8FPw/view", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "神戸市民病院機構", "案件名": "人事関連クラウドサービス一式", "分野": "人事関連", "公告日": "", "提出期限": "", "選定結果公表日": "", "落札者": "", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "2023年度掲載・落札者等はDrive PDF要目視確認", "出典URL": "https://drive.google.com/file/d/1zkwDxzKvzJ4qAfuRU_8xbOVmG-HAbtgM/view", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "堺市立病院機構", "案件名": "電子カルテシステム一式の調達（更新）", "分野": "電子カルテ", "公告日": "", "提出期限": "", "選定結果公表日": "2025-01-09", "落札者": "富士通Japan株式会社", "契約金額（税込）": "633600000", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "契約日2024-10-30・満了は公示に記載なし", "出典URL": "https://sakai-city-hospital.jp/about/mechanism/bidding-info/files/20250109_denkaru.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "堺市立病院機構", "案件名": "次期電子カルテ端末（役務・ソフトウェア）の調達", "分野": "端末更改", "公告日": "", "提出期限": "", "選定結果公表日": "2025-04-25", "落札者": "富士通Japan株式会社", "契約金額（税込）": "177112100", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "契約日2025-02-14・満了記載なし", "出典URL": "https://sakai-city-hospital.jp/about/mechanism/bidding-info/files/20250425_denkarusoft.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "堺市立病院機構", "案件名": "就業管理システム 一式／就業管理システム保守", "分野": "勤怠", "公告日": "2019-07-08", "提出期限": "", "選定結果公表日": "2019-11-01", "落札者": "株式会社日立システムズ 関西支社", "契約金額（税込）": "61380000", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "2019年公示と古く次回更新時期は公示だけでは確定不可", "出典URL": "https://sakai-city-hospital.jp/about/mechanism/bidding-info/files/da954c42bbffd0fdf92e26d0ae9f85f2.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "市立大津市民病院", "案件名": "総合医療情報システム運用管理等業務委託", "分野": "病院情報システム運用", "公告日": "2026-01-13", "提出期限": "", "選定結果公表日": "2026-02-04", "落札者": "ワールドビジネスセンター株式会社", "契約金額（税込）": "34267200", "参加社数": "1", "契約開始": "2026-04-01", "契約満了": "2027-03-31", "次回公告見込み": "2026年度中", "根拠": "契約期間2027-03-31まで・毎年更新型と想定", "出典URL": "https://och.or.jp/j4sd25mt/wp-content/uploads/1884ce6178c7210664a5900fea1ae24a-54.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "市立大津市民病院", "案件名": "ランサムウェア対策バックアップ装置構築業務", "分野": "セキュリティ", "公告日": "2026-08-14", "提出期限": "", "選定結果公表日": "2026-08-31", "落札者": "ワールドビジネスセンター株式会社", "契約金額（税込）": "14843400", "参加社数": "2", "契約開始": "", "契約満了": "2034-03-31", "次回公告見込み": "2032〜2033年頃", "根拠": "契約期間2034-03-31まで", "出典URL": "https://och.or.jp/j4sd25mt/wp-content/uploads/71c09d4d5d037ec3955cd94891254501.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "市立大津市民病院", "案件名": "人事給与制度構築支援業務", "分野": "人事給与・人事評価", "公告日": "", "提出期限": "", "選定結果公表日": "", "落札者": "", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2028-03-31", "次回公告見込み": "", "根拠": "業務期間2028-03-31まで（仕様書）・選定結果未確認", "出典URL": "https://och.or.jp/j4sd25mt/wp-content/uploads/a37be4bef6dd0d670f04c0055b304f4e.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "明石市立市民病院", "案件名": "ネットワーク構築業務委託及びネットワーク機器購入", "分野": "ネットワーク", "公告日": "2026-09-29", "提出期限": "", "選定結果公表日": "2026-10-19", "落札者": "富士通ネットワークソリューションズ株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2027-03-31", "次回公告見込み": "", "根拠": "納入期限2027-03-31・金額非公表", "出典URL": "https://www.akashi-shiminhosp.jp/pdf/bid/20260928_network/05.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "明石市立市民病院", "案件名": "勤怠管理システム（プロポーザル機種選定）", "分野": "勤怠", "公告日": "2023-07-31", "提出期限": "", "選定結果公表日": "", "落札者": "アマノ株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "第一交渉権者・金額満了非公表", "出典URL": "https://www.akashi-shiminhosp.jp/pdf/bid/20230731_kintai/09.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "公立甲賀病院", "案件名": "医療情報システム更新整備事業", "分野": "電子カルテ", "公告日": "2025-05-08", "提出期限": "", "選定結果公表日": "", "落札者": "", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2026-03-31", "次回公告見込み": "", "根拠": "契約期間2026-03-31まで予定・2026-01-01稼働予定（要項）・落札者未確認", "出典URL": "https://www.kohka-hp.or.jp/user/media/kouka_hos/page/about/procurement-traders/proposal-GCB/proposal/2025/0508/terms3.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "大阪産業技術研究所", "案件名": "所内情報システムサーバ及びネットワーク機器等賃貸借契約（森之宮センター）", "分野": "情報システム・ネットワーク", "公告日": "2025-08-26", "提出期限": "", "選定結果公表日": "", "落札者": "東京センチュリー株式会社", "契約金額（税込）": "50734200", "参加社数": "1", "契約開始": "2026-01-01", "契約満了": "2030-12-31", "次回公告見込み": "2029〜2030年頃", "根拠": "契約期間60か月・満了2030-12-31", "出典URL": "https://www2.orist.jp/dl/morinomiya/nyusatsu/2025/08_jyoho/result(jyoho).pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "大阪産業技術研究所", "案件名": "職員用端末機の賃貸借契約（和泉センター）", "分野": "端末", "公告日": "2024-05-15", "提出期限": "", "選定結果公表日": "", "落札者": "株式会社JECC", "契約金額（税込）": "23397000", "参加社数": "3", "契約開始": "2024-09-01", "契約満了": "2029-08-31", "次回公告見込み": "2028〜2029年頃", "根拠": "契約満了2029-08-31", "出典URL": "https://www2.orist.jp/dl/izumi/nyusatsu/2024/07syokuinyoutanmatsu/kekka.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "大阪産業技術研究所", "案件名": "所内情報システム用サーバの賃貸借契約（和泉センター）", "分野": "情報システム", "公告日": "2024-11-15", "提出期限": "", "選定結果公表日": "", "落札者": "株式会社JECC", "契約金額（税込）": "18018000", "参加社数": "1", "契約開始": "2025-03-01", "契約満了": "2032-02-29", "次回公告見込み": "2030〜2031年頃", "根拠": "借入期間満了2032-02-29", "出典URL": "https://orist.jp/dl/izumi/nyusatsu/2024/24_syonaijyouhou2/kekka.pdf", "確認日": "2026-12-29", "状態": "完了"}];
+var BASE = new Date(2026,11,29);
+function normInst(s){return s.replace(/^地方独立行政法人/,'');}
+function group(f){
+ if(/人事|勤怠/.test(f))return '人事・勤怠';
+ if(/電子カルテ|病院情報|医療IT/.test(f))return '医療IT';
+ if(/セキュリティ/.test(f))return 'セキュリティ';
+ return 'ネットワーク・端末・基盤';
+}
+function parseD(s){if(!s)return null;var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function fmtD(s){if(!s)return '—';var p=s.split('-');return p[0]+'/'+(+p[1])+'/'+(+p[2]);}
+function fmtAmt(s){
+ if(!s)return '—';var n=+s;
+ if(n>=1e8)return (n/1e8).toFixed(2).replace(/\.?0+$/,'')+'億円';
+ return Math.round(n/1e4).toLocaleString('ja-JP')+'万円';
+}
+function remain(s){
+ var d=parseD(s);if(!d)return '';
+ var days=Math.round((d-BASE)/864e5);
+ if(days<0)return '満了済み・要確認';
+ if(days<31)return 'あと'+days+'日';
+ var m=Math.round(days/30.44);
+ if(m<24)return 'あと約'+m+'か月';
+ return 'あと約'+(m/12).toFixed(1).replace(/\.0$/,'')+'年';
+}
+function hotWhy(c){
+ var why=[];var d=parseD(c['契約満了']);
+ if(d&&d<=new Date(2027,11,29))why.push(d<BASE?'契約満了を過ぎており、次の動きの確認が必要です':'契約満了まで1年以内です');
+ if(/2026年度中/.test(c['次回公告見込み']||''))why.push('次回公告見込みが2026年度中です');
+ if(/支援/.test(c['分野']))why.push('調達支援が選定済みで、次期更新が動いている先行シグナルです');
+ return why;
+}
+CASES.forEach(function(c,i){c._i=i;c._inst=normInst(c['機関名']);c._group=group(c['分野']);c._hot=hotWhy(c);});
+
+var insts=[];CASES.forEach(function(c){if(insts.indexOf(c._inst)<0)insts.push(c._inst);});
+insts.sort(function(a,b){return a.localeCompare(b,'ja');});
+var selInst=document.getElementById('f-inst');
+insts.forEach(function(n){var o=document.createElement('option');o.textContent=n;selInst.appendChild(o);});
+
+/* stats */
+var hot=CASES.filter(function(c){return c._hot.length;}).length;
+var unknown=CASES.filter(function(c){return !c['契約満了'];}).length;
+document.getElementById('stats').innerHTML=
+ '<div class="stat"><b>'+CASES.length+'件</b><span>台帳の案件</span></div>'+
+ '<div class="stat"><b>'+insts.length+'機関</b><span>巡回対象</span></div>'+
+ '<div class="stat hot"><b>'+hot+'件</b><span>注目（満了接近・先行シグナル）</span></div>'+
+ '<div class="stat"><b>'+unknown+'件</b><span>契約満了が公式公示に未記載</span></div>';
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+
+var openId=-1, current=[];
+function filtered(){
+ var q=document.getElementById('q').value.trim();
+ var f=document.getElementById('f-field').value;
+ var inst=selInst.value;
+ var exp=document.getElementById('f-exp').value;
+ var sort=document.getElementById('f-sort').value;
+ var list=CASES.filter(function(c){
+  if(q&&!(c._inst+c['案件名']+c['落札者']+c['分野']).includes(q))return false;
+  if(f&&c._group!==f)return false;
+  if(inst&&c._inst!==inst)return false;
+  var d=parseD(c['契約満了']);
+  if(exp==='hot'&&!c._hot.length)return false;
+  if(exp==='1y'&&!(d&&d<=new Date(2027,11,29)))return false;
+  if(exp==='3y'&&!(d&&d<=new Date(2029,11,29)))return false;
+  if(exp==='unknown'&&d)return false;
+  return true;
+ });
+ list.sort(function(a,b){
+  if(sort==='amt')return (+b['契約金額（税込）']||0)-(+a['契約金額（税込）']||0);
+  if(sort==='result')return (b['選定結果公表日']||'').localeCompare(a['選定結果公表日']||'');
+  if(sort==='inst')return a._inst.localeCompare(b._inst,'ja')||(a['契約満了']||'9999').localeCompare(b['契約満了']||'9999');
+  return (a['契約満了']||'9999-99-99').localeCompare(b['契約満了']||'9999-99-99');
+ });
+ return list;
+}
+function detailHTML(c){
+ var items=[['公告日',fmtD(c['公告日'])],['提出期限',fmtD(c['提出期限'])],
+  ['選定結果公表日',fmtD(c['選定結果公表日'])],['参加社数',c['参加社数']||'—'],
+  ['契約開始',fmtD(c['契約開始'])],['契約満了',fmtD(c['契約満了'])],
+  ['契約金額（税込）',c['契約金額（税込）']?fmtAmt(c['契約金額（税込）']):'—（公式公示に未記載）'],
+  ['確認状態',c['状態']]];
+ var h='<div class="detail">';
+ if(c._hot.length)h+='<p class="hotwhy">注目：'+esc(c._hot.join('／'))+'</p>';
+ h+='<dl>'+items.map(function(it){return '<div><dt>'+it[0]+'</dt><dd>'+esc(it[1])+'</dd></div>';}).join('')+'</dl>';
+ if(c['根拠'])h+='<p class="basis"><b>根拠・備考：</b>'+esc(c['根拠'])+'</p>';
+ if(c['出典URL'])h+='<p class="basis"><a href="'+esc(c['出典URL'])+'" target="_blank" rel="noopener">出典（機関公式の公示）を開く</a></p>';
+ return h+'</div>';
+}
+function render(){
+ current=filtered();
+ document.getElementById('count').textContent=current.length+'件を表示中';
+ var box=document.getElementById('rows');
+ if(!current.length){box.innerHTML='<div class="empty">条件に合う案件がありません。絞り込みを緩めてください。</div>';return;}
+ box.innerHTML=current.map(function(c){
+  var h='<button type="button" class="row" data-i="'+c._i+'" aria-expanded="'+(openId===c._i)+'">'+
+   '<span class="hotcell">'+(c._hot.length?'<span class="badge b-hot">注目</span>':'<span class="none">—</span>')+'</span>'+
+   '<span class="inst">'+esc(c._inst)+'</span>'+
+   '<span class="case">'+esc(c['案件名'])+'</span>'+
+   '<span class="fcell"><span class="badge b-field">'+esc(c['分野'])+'</span></span>'+
+   '<span class="vendor">'+(c['落札者']?esc(c['落札者']):'<span class="none">落札者 未確認</span>')+'</span>'+
+   '<span class="amt">'+fmtAmt(c['契約金額（税込）'])+'</span>'+
+   '<span class="exp">'+(c['契約満了']?fmtD(c['契約満了'])+'<small>'+remain(c['契約満了'])+'</small>':'<span class="none">未確認</span>')+'</span>'+
+   '<span class="next">'+(c['次回公告見込み']?esc(c['次回公告見込み']):'<span class="none">—</span>')+'</span>'+
+   '</button>';
+  if(openId===c._i)h+=detailHTML(c);
+  return h;
+ }).join('');
+ Array.prototype.forEach.call(box.querySelectorAll('.row'),function(el){
+  el.addEventListener('click',function(){
+   var i=+el.getAttribute('data-i');
+   openId=(openId===i?-1:i);render();
+  });
+ });
+}
+['q','f-field','f-inst','f-exp','f-sort'].forEach(function(id){
+ document.getElementById(id).addEventListener('input',function(){openId=-1;render();});
+});
+document.getElementById('filters').addEventListener('submit',function(e){e.preventDefault();});
+
+/* CSV download of filtered */
+document.getElementById('csv').addEventListener('click',function(){
+ var cols=['機関名','案件名','分野','公告日','提出期限','選定結果公表日','落札者','契約金額（税込）','参加社数','契約開始','契約満了','次回公告見込み','根拠','出典URL','確認日','状態'];
+ var lines=[cols.join(',')].concat(current.map(function(c){
+  return cols.map(function(k){return '"'+String(c[k]||'').replace(/"/g,'""')+'"';}).join(',');
+ }));
+ var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='kansai-bid-watch-20261229.csv';a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+
+/* institution summary */
+function nearest(list){
+ var ds=list.map(function(c){return c['契約満了'];}).filter(Boolean).sort();
+ return ds.length?fmtD(ds[0]):'未確認';
+}
+document.getElementById('inst-table').innerHTML=
+ '<table><thead><tr><th>機関</th><th class="num">案件</th><th class="num">注目</th><th class="num">要目視</th><th>最も近い契約満了</th></tr></thead><tbody>'+
+ insts.map(function(n){
+  var list=CASES.filter(function(c){return c._inst===n;});
+  return '<tr class="clickable" data-inst="'+esc(n)+'"><td><b>'+esc(n)+'</b></td>'+
+   '<td class="num">'+list.length+'件</td>'+
+   '<td class="num">'+list.filter(function(c){return c._hot.length;}).length+'件</td>'+
+   '<td class="num">'+list.filter(function(c){return c['状態']==='要目視';}).length+'件</td>'+
+   '<td>'+nearest(list)+'</td></tr>';
+ }).join('')+'</tbody></table>';
+
+/* vendor summary */
+var vmap={};
+CASES.forEach(function(c){if(c['落札者']){(vmap[c['落札者']]=vmap[c['落札者']]||[]).push(c);}});
+var vendors=Object.keys(vmap).sort(function(a,b){
+ return vmap[b].length-vmap[a].length||a.localeCompare(b,'ja');});
+var vmax=Math.max.apply(null,vendors.map(function(v){return vmap[v].length;}));
+document.getElementById('vendor-table').innerHTML=
+ '<table><thead><tr><th>落札者</th><th style="width:26%">件数</th><th class="num"></th><th>主な機関</th></tr></thead><tbody>'+
+ vendors.map(function(v){
+  var list=vmap[v];var seen=[];
+  list.forEach(function(c){if(seen.indexOf(c._inst)<0)seen.push(c._inst);});
+  return '<tr class="clickable" data-vendor="'+esc(v)+'"><td><b>'+esc(v)+'</b></td>'+
+   '<td><div class="bar"><i style="width:'+Math.round(list.length/vmax*100)+'%"></i></div></td>'+
+   '<td class="num">'+list.length+'件</td><td>'+esc(seen.join('、'))+'</td></tr>';
+ }).join('')+'</tbody></table>';
+
+/* tabs + drill-down */
+function show(view){
+ ['ledger','inst','vendor'].forEach(function(v){
+  document.getElementById('view-'+v).hidden=(v!==view);
+ });
+ Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){
+  b.setAttribute('aria-selected',b.getAttribute('data-view')===view?'true':'false');
+ });
+}
+Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){
+ b.addEventListener('click',function(){show(b.getAttribute('data-view'));});
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-inst]'),function(tr){
+ tr.addEventListener('click',function(){
+  selInst.value=tr.getAttribute('data-inst');
+  document.getElementById('q').value='';openId=-1;render();show('ledger');
+  window.scrollTo({top:0,behavior:'smooth'});
+ });
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-vendor]'),function(tr){
+ tr.addEventListener('click',function(){
+  document.getElementById('q').value=tr.getAttribute('data-vendor');
+  selInst.value='';openId=-1;render();show('ledger');
+  window.scrollTo({top:0,behavior:'smooth'});
+ });
+});
+render();
+</script>
+</body>
+</html>
