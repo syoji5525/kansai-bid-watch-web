@@ -250,7 +250,7 @@ footer{margin-top:20px;color:var(--sub);font-size:12.5px}
   <div class="inner">
    <div>
     <p class="eyebrow">関西入札ウォッチ</p>
-    <h1>関西の公共案件、<br><em>結末</em>まで追います。</h1>
+    <h1>全国の公共案件、<br><em>公告から満了</em>まで追います。</h1>
     <p class="lead">関西の地方独立行政法人を中心に、人事給与・勤怠・医療ITの案件を、公告から選定結果、契約満了、次回公告の見込みまで記録しています。まずは今日の変化と、満了が近い案件、注目案件からご覧ください。</p>
     <nav class="jump" aria-label="ページ内メニュー">
      <a href="#today">今日の変化</a>
@@ -456,8 +456,8 @@ insts.forEach(function(n){var o=document.createElement('option');o.textContent=n
 var hot=CASES.filter(function(c){return c._hot.length;}).length;
 var unknown=CASES.filter(function(c){return !c['契約満了'];}).length;
 document.getElementById('stats').innerHTML=
- '<div class="stat"><b>'+CASES.length+'件</b><span>台帳の案件</span></div>'+
- '<div class="stat"><b>'+insts.length+'機関</b><span>巡回対象</span></div>'+
+ '<div class="stat"><b>'+CASES.length+'件</b><span>案件数</span></div>'+
+ '<div class="stat"><b>'+insts.length+'機関</b><span>機関数</span></div>'+
  '<div class="stat hot"><b>'+hot+'件</b><span>注目（満了接近・先行シグナル）</span></div>'+
  '<div class="stat"><b>'+unknown+'件</b><span>契約満了が公式公示に未記載</span></div>';
 
