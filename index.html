@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>関西入札ウォッチ｜案件台帳</title>
+<title>関西入札ウォッチ｜トップ・案件台帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
  --navy:#1B365D; --navy2:#12263f; --amber:#C87A19; --amber-soft:#fdf3e3;
@@ -25,19 +28,100 @@ button,select,input{min-height:40px;font:inherit}
 a{color:var(--focus)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px}
 
-/* summary band */
-.band{background:linear-gradient(135deg,var(--navy2),var(--navy) 70%);color:#fff;margin:0 -16px;padding:22px 16px 18px}
-.band .inner{max-width:1240px;margin:0 auto}
-.band h1{font-size:22px;margin:0 0 4px;letter-spacing:.02em}
-.band p{margin:0;color:#c9d6e6;font-size:13.5px;max-width:760px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 14px}
-.stat b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
-.stat span{font-size:12.5px;color:#c9d6e6}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* hero / top */
+.band{position:relative;overflow:hidden;background:linear-gradient(120deg,#0c1d33 0%,var(--navy2) 45%,var(--navy) 100%);
+ color:#fff;margin:0 -16px;padding:40px 16px 34px}
+.band::after{content:"";position:absolute;inset:auto 0 0;height:3px;
+ background:linear-gradient(90deg,var(--amber),#e8b25c 45%,transparent)}
+.band .rings{position:absolute;right:-130px;top:-150px;width:520px;height:520px;opacity:.55;pointer-events:none}
+.band .inner{position:relative;max-width:1240px;margin:0 auto;display:grid;
+ grid-template-columns:minmax(0,1.5fr) minmax(300px,.85fr);gap:36px;align-items:center}
+.eyebrow{display:flex;align-items:center;gap:10px;color:#e8b25c;font-size:12.5px;font-weight:700;letter-spacing:.14em;margin:0 0 14px}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--amber)}
+.band h1{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+ font-size:clamp(30px,4.6vw,48px);line-height:1.32;margin:0 0 16px;letter-spacing:.03em;font-weight:700}
+.band h1 em{font-style:normal;color:#e8b25c}
+.band .lead{margin:0;color:#c9d6e6;font-size:15px;max-width:640px;line-height:1.8}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.jump a{display:inline-flex;align-items:center;min-height:42px;padding:9px 16px;border-radius:99px;
+ border:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;
+ background:rgba(255,255,255,.06)}
+.jump a:hover{border-color:#e8b25c;color:#e8b25c}
+.jump a.primary{background:var(--amber);border-color:var(--amber);color:#fff}
+.jump a.primary:hover{background:#a9660f;color:#fff}
+.watchpanel{background:rgba(10,24,42,.62);border:1px solid rgba(232,178,92,.45);border-radius:14px;padding:18px}
+.watchpanel .wp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.watchpanel .wp-head b{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-size:17px;letter-spacing:.06em}
+.watchpanel .wp-date{color:#c9d6e6;font-size:12.5px;white-space:nowrap}
+.live{display:inline-flex;align-items:center;gap:7px;color:#ffd9a0;font-size:12.5px;font-weight:700}
+.live i{width:8px;height:8px;border-radius:50%;background:#e8b25c;box-shadow:0 0 0 4px rgba(232,178,92,.18)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:27px;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:#c9d6e6}
 .stat.hot b{color:#ffb59d}
+.watchpanel .wp-note{margin:12px 0 0;color:#9fb4ca;font-size:12.5px;line-height:1.7}
+
+/* top sections */
+.topsec{margin-top:30px;scroll-margin-top:16px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+ font-size:24px;margin:0;color:var(--navy);letter-spacing:.04em;display:flex;align-items:center;gap:12px}
+@media (prefers-color-scheme:dark){.sec-head h2{color:#cfe0f2}}
+.sec-head h2::before{content:"";width:5px;height:26px;background:var(--amber);border-radius:2px}
+.sec-head p{margin:0;color:var(--sub);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{text-align:left;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--navy);
+ border-radius:10px;padding:16px 18px;cursor:pointer;color:inherit;width:100%}
+.tile:hover{border-color:var(--amber);border-top-color:var(--amber)}
+.tile b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--navy)}
+@media (prefers-color-scheme:dark){.tile b{color:#cfe0f2}}
+.tile b small{display:inline;font-size:15px;margin-left:2px}
+.tile span{display:block;font-weight:700;margin-top:4px}
+.tile small{display:block;color:var(--sub);font-size:12.5px;margin-top:2px;line-height:1.6}
+.tile.alert{border-top-color:var(--hot)} .tile.alert b{color:var(--hot)}
+.tile.gold{border-top-color:var(--amber)} .tile.gold b{color:var(--amber)}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h3{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+ font-size:18px;margin:0;color:var(--navy);letter-spacing:.04em}
+@media (prefers-color-scheme:dark){.panel h3{color:#cfe0f2}}
+.panel .sub{margin:3px 0 8px;color:var(--sub);font-size:12.5px}
+.pick{display:grid;grid-template-columns:106px minmax(0,1fr) 18px;gap:12px;align-items:center;width:100%;
+ text-align:left;background:none;border:none;border-bottom:1px solid var(--line);
+ padding:12px 4px;cursor:pointer;color:inherit}
+.pick:last-child{border-bottom:none}
+.pick:hover{background:var(--amber-soft)}
+.pick .when{font-variant-numeric:tabular-nums;font-weight:700;font-size:13.5px;line-height:1.45}
+.pick .when small{display:block;font-size:11.5px;color:var(--sub);font-weight:600;white-space:nowrap}
+.pick .when.urgent{color:var(--hot)} .pick .when.urgent small{color:var(--hot)}
+.pick .who{font-weight:700;font-size:13.5px}
+.pick .what{display:block;font-size:13.5px;color:var(--sub);line-height:1.55;margin-top:1px}
+.pick .why{display:block;font-size:12.5px;color:var(--hot);font-weight:700;margin-top:2px}
+.pick .arrow{color:var(--amber);font-size:20px;font-weight:700;text-align:right}
+.panel .more{margin-top:12px}
+
+/* free / member entrance */
+.gate{margin-top:16px;background:linear-gradient(120deg,var(--navy2),var(--navy));color:#fff;
+ border-radius:14px;padding:24px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:22px}
+.gate h3{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+ font-size:21px;margin:0 0 8px;line-height:1.5;letter-spacing:.03em}
+.gate h3 em{font-style:normal;color:#e8b25c}
+.gate p{margin:0;color:#c9d6e6;font-size:13.5px;line-height:1.75}
+.gate .plan{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:16px}
+.gate .plan.member{border-color:rgba(232,178,92,.6)}
+.gate .plan b{display:block;font-size:15px;margin-bottom:8px}
+.gate .plan b span{color:#e8b25c;font-size:12px;margin-left:8px;letter-spacing:.08em}
+.gate ul{margin:0;padding-left:18px;color:#dbe6f2;font-size:13px;line-height:1.9}
+.gate .cta{margin-top:16px}
+.gate .cta a{min-height:44px}
 
 /* tabs */
-.tabs{display:flex;gap:6px;margin:18px 0 0;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin:34px 0 0;flex-wrap:wrap;scroll-margin-top:16px}
 .tabs button{border:1px solid var(--line);background:var(--panel);color:var(--sub);
  padding:8px 18px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:600;border-bottom:none}
 .tabs button[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -111,6 +195,11 @@ tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--amber-soft)}
 footer{margin-top:20px;color:var(--sub);font-size:12.5px}
 
 @media (max-width:900px){
+ .band .inner{grid-template-columns:1fr;gap:24px}
+ .band .rings{right:-260px;top:-220px}
+ .tiles{grid-template-columns:1fr 1fr}
+ .duo{grid-template-columns:1fr}
+ .gate{grid-template-columns:1fr}
  .toolbar{grid-template-columns:1fr 1fr}
  .toolbar .wide{grid-column:1/-1}
  .sumgrid{grid-template-columns:1fr}
@@ -129,31 +218,109 @@ footer{margin-top:20px;color:var(--sub);font-size:12.5px}
  .row .next::before{content:"次回公告見込み："}
 }
 @media (max-width:560px){
- .stats{grid-template-columns:1fr 1fr}
- .band h1{font-size:19px}
+ .band{padding:30px 16px 26px}
+ .pick{grid-template-columns:98px minmax(0,1fr) 14px;gap:9px}
+ .tile b{font-size:28px}
+ .sec-head h2{font-size:21px}
+ .gate{padding:20px 16px}
 }
 @media print{
- .toolbar,.tabs,.cta,.btn{display:none}
+ .toolbar,.tabs,.cta,.btn,.jump{display:none}
  body{background:#fff}
 }
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-DS4RRT01Y2"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-DS4RRT01Y2');
-</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-DS4RRT01Y2');</script>
 </head>
 <body>
 <div class="wrap">
- <div class="band"><div class="inner">
-  <h1>関西の公共案件、結末まで追います。</h1>
-  <p>関西の地方独立行政法人を中心に、人事給与・勤怠・医療ITの案件を公告から選定結果、契約満了、次回公告の見込みまで記録した台帳です。行を押すと根拠と出典が開きます。</p>
-  <div class="stats" id="stats"></div>
- </div></div>
+ <div class="band">
+  <svg class="rings" viewBox="0 0 520 520" aria-hidden="true" focusable="false">
+   <g fill="none" stroke="#e8b25c" stroke-opacity=".35">
+    <circle cx="260" cy="260" r="70"/><circle cx="260" cy="260" r="130"/>
+    <circle cx="260" cy="260" r="190"/><circle cx="260" cy="260" r="248"/>
+    <line x1="260" y1="260" x2="470" y2="120" stroke-opacity=".6"/>
+   </g>
+   <g fill="#e8b25c">
+    <circle cx="330" cy="205" r="4"/><circle cx="395" cy="330" r="3.5"/>
+    <circle cx="215" cy="390" r="3.5"/><circle cx="150" cy="240" r="3"/>
+    <circle cx="260" cy="260" r="5"/>
+   </g>
+  </svg>
+  <div class="inner">
+   <div>
+    <p class="eyebrow">関西入札ウォッチ</p>
+    <h1>関西の公共案件、<br><em>結末</em>まで追います。</h1>
+    <p class="lead">関西の地方独立行政法人を中心に、人事給与・勤怠・医療ITの案件を、公告から選定結果、契約満了、次回公告の見込みまで記録しています。まずは今日の変化と、満了が近い案件、注目案件からご覧ください。</p>
+    <nav class="jump" aria-label="ページ内メニュー">
+     <a href="#today">今日の変化</a>
+     <a href="#soon">満了が近い案件</a>
+     <a href="#hot">注目案件</a>
+     <a class="primary" href="#ledger-top">案件台帳を見る</a>
+    </nav>
+   </div>
+   <div class="watchpanel">
+    <div class="wp-head">
+     <b>本日のウォッチ</b>
+     <span class="live"><i></i>2026年12月29日 確認</span>
+    </div>
+    <div class="stats" id="stats"></div>
+    <p class="wp-note">契約満了が公式公示に載っていない案件は、推測で埋めず「未確認」として追跡を続けています。</p>
+   </div>
+  </div>
+ </div>
 
- <div class="tabs" role="tablist">
+ <section class="topsec" id="today">
+  <div class="sec-head">
+   <h2>今日の変化</h2>
+   <p>2026年12月29日・台帳確認時点の要確認サマリー（数字を押すと台帳が絞り込まれます）</p>
+  </div>
+  <div class="tiles" id="today-tiles"></div>
+
+  <div class="duo">
+   <div class="panel" id="soon">
+    <h3>満了が近い案件</h3>
+    <p class="sub">契約満了が近い順。満了を過ぎた案件は、次の動きの確認が必要です。</p>
+    <div id="soon-list"></div>
+    <button class="btn more" type="button" data-goto-filter="1y">1年以内に満了する案件を台帳で見る</button>
+   </div>
+   <div class="panel" id="hot">
+    <h3>注目案件</h3>
+    <p class="sub">次回公告が近い案件と、次期更新の先行シグナルを優先して表示しています。</p>
+    <div id="hot-list"></div>
+    <button class="btn more" type="button" data-goto-filter="hot">注目案件をすべて台帳で見る</button>
+   </div>
+  </div>
+
+  <div class="gate">
+   <div>
+    <h3>まず無料で、<em>結末まで追う</em>感触を。</h3>
+    <p>この画面の今日の変化・満了が近い案件・注目案件と、案件台帳の閲覧は無料見本としてご覧いただけます。毎朝の変化通知や判断付きレポートは、会員向けとして準備を進めています。</p>
+    <div class="cta">
+     <a href="https://www.3baselab.com/contact/">無料見本を申し込む</a>
+    </div>
+   </div>
+   <div class="plan">
+    <b>無料見本<span>この画面で公開中</span></b>
+    <ul>
+     <li>今日の変化・満了が近い案件・注目案件</li>
+     <li>案件台帳の閲覧・検索・絞り込み</li>
+     <li>根拠と出典（機関公式の公示）へのリンク</li>
+    </ul>
+   </div>
+   <div class="plan member">
+    <b>会員向け<span>準備中・月額は別途ご相談</span></b>
+    <ul>
+     <li>毎朝の変化レポート（変化なしの日も1行で）</li>
+     <li>取る価値：あり／様子見／なし＋要確認事項</li>
+     <li>契約満了アラートと次回公告の見込み通知</li>
+     <li>ベンダー別の落札傾向の深掘り</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <div class="tabs" role="tablist" id="ledger-top">
   <button role="tab" aria-selected="true" data-view="ledger">案件台帳</button>
   <button role="tab" aria-selected="false" data-view="inst">機関別</button>
   <button role="tab" aria-selected="false" data-view="vendor">ベンダー別</button>
@@ -169,7 +336,9 @@ gtag('config', 'G-DS4RRT01Y2');
    <div><label for="f-inst">機関</label><select id="f-inst"><option value="">すべて</option></select></div>
    <div><label for="f-exp">契約満了</label><select id="f-exp">
     <option value="">すべて</option><option value="hot">注目のみ</option>
+    <option value="past">満了済み・要確認</option>
     <option value="1y">1年以内</option><option value="3y">3年以内</option>
+    <option value="signal">先行シグナル</option>
     <option value="unknown">満了未確認</option></select></div>
    <div><label for="f-sort">並び替え</label><select id="f-sort">
     <option value="exp">満了が近い順</option><option value="amt">金額が大きい順</option>
@@ -221,7 +390,29 @@ gtag('config', 'G-DS4RRT01Y2');
 </div>
 
 <script>
-var CASES = [{"機関名": "地方独立行政法人大阪府立病院機構", "案件名": "第5期病院経営システム（人事給与システム）構築及び運用に関わる業務", "分野": "人事給与", "公告日": "2025-06-27", "提出期限": "", "選定結果公表日": "2025-09-03", "落札者": "One人事株式会社", "契約金額（税込）": "539000000", "参加社数": "2（うち1社辞退）", "契約開始": "2025-09-30", "契約満了": "2032-06-30", "次回公告見込み": "2030〜2031年頃", "根拠": "契約満了2032-06-30の1〜2年前", "出典URL": "https://www.opho.jp/bidding-contracting/publish/0c200c5f5d216f951248c5a52a4197ecc2825d2c.pdf", "確認日": "2026-12-26", "状態": "完了"}, {"機関名": "地方独立行政法人加古川市民病院機構", "案件名": "人事給与システム更新業務", "分野": "人事給与", "公告日": "2026-10-26", "提出期限": "2026-11-19", "選定結果公表日": "2026-12-01", "落札者": "One人事株式会社", "契約金額（税込）": "", "参加社数": "1", "契約開始": "", "契約満了": "2028-03-31", "次回公告見込み": "保守契約次第", "根拠": "履行期間は2028-03-31まで（保守満了は要確認）", "出典URL": "https://www.kakohp.jp/wp-content/uploads/01_jigyosya_243_5ugksicnh_result.pdf", "確認日": "2026-12-26", "状態": "要目視"}, {"機関名": "大阪府立病院機構", "案件名": "第5期病院経営システム（勤怠管理システム）構築及び運用に関わる業務委託契約", "分野": "勤怠", "公告日": "2025-12-25", "提出期限": "", "選定結果公表日": "2026-04-10", "落札者": "アマノ株式会社 大阪支社", "契約金額（税込）": "147400000", "参加社数": "1", "契約開始": "2026-03-31", "契約満了": "2032-06-30", "次回公告見込み": "2030〜2031年頃", "根拠": "契約満了2032-06-30の1〜2年前・第5期群と同時更改想定", "出典URL": "https://www.opho.jp/bidding-contracting/publish/9794b4aa882c276c0dfb3cb389a104c5d2b9d033.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "大阪府立病院機構", "案件名": "病院経営システムネットワーク構築及び運用に関わる業務", "分野": "ネットワーク", "公告日": "2025-12-25", "提出期限": "", "選定結果公表日": "2026-04-14", "落札者": "株式会社インターネットイニシアティブ", "契約金額（税込）": "67133220", "参加社数": "1", "契約開始": "2026-03-30", "契約満了": "2032-06-30", "次回公告見込み": "2030〜2031年頃", "根拠": "契約満了2032-06-30の1〜2年前", "出典URL": "https://www.opho.jp/bidding-contracting/publish/a9287818ed6a009bc76ac628274e621f56d8acc4.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "大阪府立病院機構", "案件名": "第5期病院経営システム（基盤システム）構築及び運用に関わる業務委託契約", "分野": "医療IT基盤", "公告日": "2025-06-27", "提出期限": "", "選定結果公表日": "2025-10-28", "落札者": "CTC・TC共同企業体", "契約金額（税込）": "1699500000", "参加社数": "1", "契約開始": "2025-10-21", "契約満了": "2032-06-30", "次回公告見込み": "2030〜2031年頃", "根拠": "契約満了2032-06-30の1〜2年前", "出典URL": "https://www.opho.jp/bidding-contracting/publish/c607a9972812f85fe4d3877896e81d38127b8a0a.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "大阪府立病院機構", "案件名": "大阪精神医療センター 第3期病院診療情報システムの賃貸借 一式", "分野": "病院情報システム", "公告日": "2024-10-04", "提出期限": "", "選定結果公表日": "2024-11-15", "落札者": "NECキャピタルソリューション株式会社 関西支店", "契約金額（税込）": "937708200", "参加社数": "2", "契約開始": "2025-10-01", "契約満了": "2031-09-30", "次回公告見込み": "2029〜2030年頃", "根拠": "契約満了2031-09-30の1〜2年前", "出典URL": "https://pmc.opho.jp/user/media/pmc_opho/page/gaiyou/nyusatsu/kekka-R06_077.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "加古川市民病院機構", "案件名": "勤怠管理システム更新業務", "分野": "勤怠", "公告日": "2026-06-15", "提出期限": "", "選定結果公表日": "2026-08-03", "落札者": "アマノ株式会社", "契約金額（税込）": "", "参加社数": "2", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "金額・満了は公式結果PDF非公表・募集要項の追加追跡要", "出典URL": "https://www.kakohp.jp/wp-content/uploads/jigyosya_224_9u0jrh3bg_result2.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "加古川市民病院機構", "案件名": "病院総合情報システム更新事業", "分野": "電子カルテ", "公告日": "2023-08-25", "提出期限": "", "選定結果公表日": "2023-10-11", "落札者": "富士通Japan株式会社", "契約金額（税込）": "", "参加社数": "1", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "金額・満了非公表", "出典URL": "https://www.kakohp.jp/wp-content/uploads/20231012_result.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "大阪市民病院機構", "案件名": "病院情報システム（基幹システム・ネットワーク 一式）買入", "分野": "病院情報システム", "公告日": "2025-12-18", "提出期限": "", "選定結果公表日": "2026-02-25", "落札者": "日本電気株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2026-12-31", "次回公告見込み": "", "根拠": "納入期限2026-12-31・落札価格1736885750円（税抜）・保守満了は別途追跡", "出典URL": "https://www.osakacity-hp.or.jp/byouin/wp-content/uploads/2026/03/05cf96a6e9cfb93c375cc68ab7b372a9.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "大阪市民病院機構", "案件名": "病院情報システム（部門システム 一式）買入", "分野": "病院情報システム", "公告日": "2025-12-18", "提出期限": "", "選定結果公表日": "2026-03-13", "落札者": "エア・ウォーター・リンク株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2026-12-31", "次回公告見込み": "", "根拠": "納入期限2026-12-31・落札価格712217300円（税抜）", "出典URL": "https://www.osakacity-hp.or.jp/byouin/wp-content/uploads/2026/03/05cf96a6e9cfb93c375cc68ab7b372a9-1.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "大阪市民病院機構", "案件名": "病院情報システム（画像系システム 一式）買入", "分野": "病院情報システム", "公告日": "2025-12-18", "提出期限": "", "選定結果公表日": "2026-03-13", "落札者": "富士フイルムメディカル株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2026-12-31", "次回公告見込み": "", "根拠": "納入期限2026-12-31・落札価格705325000円（税抜）", "出典URL": "https://www.osakacity-hp.or.jp/byouin/wp-content/uploads/2026/03/05cf96a6e9cfb93c375cc68ab7b372a9-3.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "大阪市民病院機構", "案件名": "病院情報システム（ハードウェア 一式）買入", "分野": "端末更改", "公告日": "2026-01-13", "提出期限": "", "選定結果公表日": "2026-03-31", "落札者": "株式会社カワイビジネスソフトウエア", "契約金額（税込）": "457597767", "参加社数": "", "契約開始": "", "契約満了": "2026-12-31", "次回公告見込み": "", "根拠": "納入期限2026-12-31", "出典URL": "https://www.osakacity-hp.or.jp/byouin/wp-content/uploads/2026/04/e71ea9cfb5df3be1682ebe68dc0f3137.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "京都市立病院機構", "案件名": "次期総合情報システム等調達支援業務", "分野": "病院情報システム支援", "公告日": "", "提出期限": "", "選定結果公表日": "", "落札者": "フォーティエンスコンサルティング株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "次期総合情報システム更新が動いているシグナル・詳細未公表", "出典URL": "https://www.kch-org.jp/wp-content/uploads/2026/07/b7de4854dadb07441103e8ba023021bb.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "京都市立病院機構", "案件名": "イントラネット構築業務", "分野": "ネットワーク・端末更改", "公告日": "", "提出期限": "", "選定結果公表日": "", "落札者": "NECフィールディング株式会社", "契約金額（税込）": "", "参加社数": "2", "契約開始": "", "契約満了": "2026-11-30", "次回公告見込み": "保守契約次第", "根拠": "契約期間2026-11-30まで・保守7年は別途協議", "出典URL": "https://www.kch-org.jp/wp-content/uploads/2025/12/3278e059d7dd754b12b9a46fa7ce051c.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "神戸市民病院機構", "案件名": "部門システム統合基盤構築・保守業務", "分野": "病院情報システム基盤", "公告日": "2024-09-09", "提出期限": "", "選定結果公表日": "2024-10-29", "落札者": "アライドテレシス株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "契約金額530000000円（税抜）・保守期間未確認", "出典URL": "https://drive.google.com/file/d/1zjvjSEVeVU6aqYbVntkz9NiYVLjl8FPw/view", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "神戸市民病院機構", "案件名": "人事関連クラウドサービス一式", "分野": "人事関連", "公告日": "", "提出期限": "", "選定結果公表日": "", "落札者": "", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "2023年度掲載・落札者等はDrive PDF要目視確認", "出典URL": "https://drive.google.com/file/d/1zkwDxzKvzJ4qAfuRU_8xbOVmG-HAbtgM/view", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "堺市立病院機構", "案件名": "電子カルテシステム一式の調達（更新）", "分野": "電子カルテ", "公告日": "", "提出期限": "", "選定結果公表日": "2025-01-09", "落札者": "富士通Japan株式会社", "契約金額（税込）": "633600000", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "契約日2024-10-30・満了は公示に記載なし", "出典URL": "https://sakai-city-hospital.jp/about/mechanism/bidding-info/files/20250109_denkaru.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "堺市立病院機構", "案件名": "次期電子カルテ端末（役務・ソフトウェア）の調達", "分野": "端末更改", "公告日": "", "提出期限": "", "選定結果公表日": "2025-04-25", "落札者": "富士通Japan株式会社", "契約金額（税込）": "177112100", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "契約日2025-02-14・満了記載なし", "出典URL": "https://sakai-city-hospital.jp/about/mechanism/bidding-info/files/20250425_denkarusoft.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "堺市立病院機構", "案件名": "就業管理システム 一式／就業管理システム保守", "分野": "勤怠", "公告日": "2019-07-08", "提出期限": "", "選定結果公表日": "2019-11-01", "落札者": "株式会社日立システムズ 関西支社", "契約金額（税込）": "61380000", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "2019年公示と古く次回更新時期は公示だけでは確定不可", "出典URL": "https://sakai-city-hospital.jp/about/mechanism/bidding-info/files/da954c42bbffd0fdf92e26d0ae9f85f2.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "市立大津市民病院", "案件名": "総合医療情報システム運用管理等業務委託", "分野": "病院情報システム運用", "公告日": "2026-01-13", "提出期限": "", "選定結果公表日": "2026-02-04", "落札者": "ワールドビジネスセンター株式会社", "契約金額（税込）": "34267200", "参加社数": "1", "契約開始": "2026-04-01", "契約満了": "2027-03-31", "次回公告見込み": "2026年度中", "根拠": "契約期間2027-03-31まで・毎年更新型と想定", "出典URL": "https://och.or.jp/j4sd25mt/wp-content/uploads/1884ce6178c7210664a5900fea1ae24a-54.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "市立大津市民病院", "案件名": "ランサムウェア対策バックアップ装置構築業務", "分野": "セキュリティ", "公告日": "2026-08-14", "提出期限": "", "選定結果公表日": "2026-08-31", "落札者": "ワールドビジネスセンター株式会社", "契約金額（税込）": "14843400", "参加社数": "2", "契約開始": "", "契約満了": "2034-03-31", "次回公告見込み": "2032〜2033年頃", "根拠": "契約期間2034-03-31まで", "出典URL": "https://och.or.jp/j4sd25mt/wp-content/uploads/71c09d4d5d037ec3955cd94891254501.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "市立大津市民病院", "案件名": "人事給与制度構築支援業務", "分野": "人事給与・人事評価", "公告日": "", "提出期限": "", "選定結果公表日": "", "落札者": "", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2028-03-31", "次回公告見込み": "", "根拠": "業務期間2028-03-31まで（仕様書）・選定結果未確認", "出典URL": "https://och.or.jp/j4sd25mt/wp-content/uploads/a37be4bef6dd0d670f04c0055b304f4e.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "明石市立市民病院", "案件名": "ネットワーク構築業務委託及びネットワーク機器購入", "分野": "ネットワーク", "公告日": "2026-09-29", "提出期限": "", "選定結果公表日": "2026-10-19", "落札者": "富士通ネットワークソリューションズ株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2027-03-31", "次回公告見込み": "", "根拠": "納入期限2027-03-31・金額非公表", "出典URL": "https://www.akashi-shiminhosp.jp/pdf/bid/20260928_network/05.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "明石市立市民病院", "案件名": "勤怠管理システム（プロポーザル機種選定）", "分野": "勤怠", "公告日": "2023-07-31", "提出期限": "", "選定結果公表日": "", "落札者": "アマノ株式会社", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "", "次回公告見込み": "", "根拠": "第一交渉権者・金額満了非公表", "出典URL": "https://www.akashi-shiminhosp.jp/pdf/bid/20230731_kintai/09.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "公立甲賀病院", "案件名": "医療情報システム更新整備事業", "分野": "電子カルテ", "公告日": "2025-05-08", "提出期限": "", "選定結果公表日": "", "落札者": "", "契約金額（税込）": "", "参加社数": "", "契約開始": "", "契約満了": "2026-03-31", "次回公告見込み": "", "根拠": "契約期間2026-03-31まで予定・2026-01-01稼働予定（要項）・落札者未確認", "出典URL": "https://www.kohka-hp.or.jp/user/media/kouka_hos/page/about/procurement-traders/proposal-GCB/proposal/2025/0508/terms3.pdf", "確認日": "2026-12-29", "状態": "要目視"}, {"機関名": "大阪産業技術研究所", "案件名": "所内情報システムサーバ及びネットワーク機器等賃貸借契約（森之宮センター）", "分野": "情報システム・ネットワーク", "公告日": "2025-08-26", "提出期限": "", "選定結果公表日": "", "落札者": "東京センチュリー株式会社", "契約金額（税込）": "50734200", "参加社数": "1", "契約開始": "2026-01-01", "契約満了": "2030-12-31", "次回公告見込み": "2029〜2030年頃", "根拠": "契約期間60か月・満了2030-12-31", "出典URL": "https://www2.orist.jp/dl/morinomiya/nyusatsu/2025/08_jyoho/result(jyoho).pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "大阪産業技術研究所", "案件名": "職員用端末機の賃貸借契約（和泉センター）", "分野": "端末", "公告日": "2024-05-15", "提出期限": "", "選定結果公表日": "", "落札者": "株式会社JECC", "契約金額（税込）": "23397000", "参加社数": "3", "契約開始": "2024-09-01", "契約満了": "2029-08-31", "次回公告見込み": "2028〜2029年頃", "根拠": "契約満了2029-08-31", "出典URL": "https://www2.orist.jp/dl/izumi/nyusatsu/2024/07syokuinyoutanmatsu/kekka.pdf", "確認日": "2026-12-29", "状態": "完了"}, {"機関名": "大阪産業技術研究所", "案件名": "所内情報システム用サーバの賃貸借契約（和泉センター）", "分野": "情報システム", "公告日": "2024-11-15", "提出期限": "", "選定結果公表日": "", "落札者": "株式会社JECC", "契約金額（税込）": "18018000", "参加社数": "1", "契約開始": "2025-03-01", "契約満了": "2032-02-29", "次回公告見込み": "2030〜2031年頃", "根拠": "借入期間満了2032-02-29", "出典URL": "https://orist.jp/dl/izumi/nyusatsu/2024/24_syonaijyouhou2/kekka.pdf", "確認日": "2026-12-29", "状態": "完了"}];
+var CASES = [];
+function parseCSV(text){
+  var rows=[];var row=[];var cur='';var q=false;
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    if(q){
+      if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; }
+      else cur+=ch;
+    }else{
+      if(ch==='"')q=true;
+      else if(ch===','){row.push(cur);cur='';}
+      else if(ch==='
+'){row.push(cur);rows.push(row);row=[];cur='';}
+      else if(ch!=='')cur+=ch;
+    }
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  var head=rows[0];
+  return rows.slice(1).filter(function(r){return r.length>1;}).map(function(r){
+    var o={};head.forEach(function(h,j){o[h]=r[j]||'';});return o;
+  });
+}
+
 var BASE = new Date(2026,11,29);
 function normInst(s){return s.replace(/^地方独立行政法人/,'');}
 function group(f){
@@ -253,6 +444,8 @@ function hotWhy(c){
  if(/支援/.test(c['分野']))why.push('調達支援が選定済みで、次期更新が動いている先行シグナルです');
  return why;
 }
+fetch('cases.csv').then(function(r){return r.text();}).then(function(t){
+CASES = parseCSV(t);
 CASES.forEach(function(c,i){c._i=i;c._inst=normInst(c['機関名']);c._group=group(c['分野']);c._hot=hotWhy(c);});
 
 var insts=[];CASES.forEach(function(c){if(insts.indexOf(c._inst)<0)insts.push(c._inst);});
@@ -268,6 +461,80 @@ document.getElementById('stats').innerHTML=
  '<div class="stat"><b>'+insts.length+'機関</b><span>巡回対象</span></div>'+
  '<div class="stat hot"><b>'+hot+'件</b><span>注目（満了接近・先行シグナル）</span></div>'+
  '<div class="stat"><b>'+unknown+'件</b><span>契約満了が公式公示に未記載</span></div>';
+
+/* top page: today's changes / expiring soon / featured */
+var pastCases=CASES.filter(function(c){var d=parseD(c['契約満了']);return d&&d<BASE;});
+var within1y=CASES.filter(function(c){var d=parseD(c['契約満了']);
+ return d&&d>=BASE&&d<=new Date(2027,11,29);});
+var signals=CASES.filter(function(c){return /支援/.test(c['分野']);});
+document.getElementById('today-tiles').innerHTML=
+ '<button type="button" class="tile alert" data-tile="hot"><b>'+hot+'<small>件</small></b>'+
+  '<span>注目案件</span><small>満了接近・次回公告が近い・先行シグナルあり</small></button>'+
+ '<button type="button" class="tile alert" data-tile="past"><b>'+pastCases.length+'<small>件</small></b>'+
+  '<span>満了済み・要確認</span><small>契約満了を過ぎ、次の動きの確認が必要</small></button>'+
+ '<button type="button" class="tile" data-tile="1y"><b>'+within1y.length+'<small>件</small></b>'+
+  '<span>1年以内に契約満了</span><small>次回公告の準備が始まる時期に入ります</small></button>'+
+ '<button type="button" class="tile gold" data-tile="signal"><b>'+signals.length+'<small>件</small></b>'+
+  '<span>先行シグナル</span><small>調達支援が選定済みで、次期更新が動いている</small></button>';
+
+function pickHTML(c,withWhy){
+ var d=parseD(c['契約満了']);
+ var when;
+ if(d){
+  when='<span class="when'+(d<=new Date(2027,11,29)?' urgent':'')+'">'+fmtD(c['契約満了'])+
+   '<small>'+remain(c['契約満了'])+'</small></span>';
+ }else{
+  when='<span class="when urgent">更新シグナル<small>調達支援 選定済み</small></span>';
+ }
+ return '<button type="button" class="pick" data-open="'+c._i+'">'+when+
+  '<span><span class="who">'+esc(c._inst)+'</span>'+
+  '<span class="what">'+esc(c['案件名'])+'</span>'+
+  (withWhy&&c._hot.length?'<span class="why">'+esc(c._hot.join('／'))+'</span>':'')+
+  '</span><span class="arrow" aria-hidden="true">›</span></button>';
+}
+var soon=CASES.filter(function(c){return c['契約満了'];})
+ .sort(function(a,b){return a['契約満了'].localeCompare(b['契約満了']);}).slice(0,6);
+document.getElementById('soon-list').innerHTML=soon.map(function(c){return pickHTML(c,false);}).join('');
+function hotScore(c){
+ var s=0,d=parseD(c['契約満了']);
+ if(/支援/.test(c['分野']))s+=4;
+ if(/2026年度中/.test(c['次回公告見込み']||''))s+=4;
+ if(d&&d<BASE)s+=3;
+ if(d&&d>=BASE&&d<=new Date(2027,11,29))s+=2;
+ return s;
+}
+var featured=CASES.filter(function(c){return c._hot.length;})
+ .sort(function(a,b){return hotScore(b)-hotScore(a)||
+  (a['契約満了']||'9999-99-99').localeCompare(b['契約満了']||'9999-99-99');}).slice(0,5);
+document.getElementById('hot-list').innerHTML=featured.map(function(c){return pickHTML(c,true);}).join('');
+
+function resetFilters(){
+ document.getElementById('q').value='';
+ document.getElementById('f-field').value='';
+ selInst.value='';
+ document.getElementById('f-exp').value='';
+ document.getElementById('f-sort').value='exp';
+}
+function gotoFilter(v){
+ resetFilters();
+ document.getElementById('f-exp').value=v;
+ openId=-1;render();show('ledger');
+ document.getElementById('ledger-top').scrollIntoView({behavior:'smooth'});
+}
+function openCase(i){
+ resetFilters();openId=i;render();show('ledger');
+ var el=document.getElementById('row-'+i);
+ if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true});}
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-open]'),function(el){
+ el.addEventListener('click',function(){openCase(+el.getAttribute('data-open'));});
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-tile]'),function(el){
+ el.addEventListener('click',function(){gotoFilter(el.getAttribute('data-tile'));});
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-goto-filter]'),function(el){
+ el.addEventListener('click',function(){gotoFilter(el.getAttribute('data-goto-filter'));});
+});
 
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){
  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
@@ -285,8 +552,10 @@ function filtered(){
   if(inst&&c._inst!==inst)return false;
   var d=parseD(c['契約満了']);
   if(exp==='hot'&&!c._hot.length)return false;
-  if(exp==='1y'&&!(d&&d<=new Date(2027,11,29)))return false;
-  if(exp==='3y'&&!(d&&d<=new Date(2029,11,29)))return false;
+  if(exp==='past'&&!(d&&d<BASE))return false;
+  if(exp==='1y'&&!(d&&d>=BASE&&d<=new Date(2027,11,29)))return false;
+  if(exp==='3y'&&!(d&&d>=BASE&&d<=new Date(2029,11,29)))return false;
+  if(exp==='signal'&&!/支援/.test(c['分野']))return false;
   if(exp==='unknown'&&d)return false;
   return true;
  });
@@ -317,7 +586,7 @@ function render(){
  var box=document.getElementById('rows');
  if(!current.length){box.innerHTML='<div class="empty">条件に合う案件がありません。絞り込みを緩めてください。</div>';return;}
  box.innerHTML=current.map(function(c){
-  var h='<button type="button" class="row" data-i="'+c._i+'" aria-expanded="'+(openId===c._i)+'">'+
+  var h='<button type="button" class="row" id="row-'+c._i+'" data-i="'+c._i+'" aria-expanded="'+(openId===c._i)+'">'+
    '<span class="hotcell">'+(c._hot.length?'<span class="badge b-hot">注目</span>':'<span class="none">—</span>')+'</span>'+
    '<span class="inst">'+esc(c._inst)+'</span>'+
    '<span class="case">'+esc(c['案件名'])+'</span>'+
@@ -413,6 +682,7 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-vendor]'),function
  });
 });
 render();
+}).catch(function(e){document.body.insertAdjacentHTML('afterbegin','<p style="padding:1em">台帳データの読み込みに失敗しました。</p>');});
 </script>
 </body>
 </html>
